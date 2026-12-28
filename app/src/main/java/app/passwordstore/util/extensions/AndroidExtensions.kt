@@ -124,7 +124,7 @@ fun FragmentActivity.snackbar(
       }
     }
   )
-  snackbar.show()
+  runOnUiThread { snackbar.show() }
   return snackbar
 }
 

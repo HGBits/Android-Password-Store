@@ -9,6 +9,7 @@ import android.content.Intent
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.ui.crypto.BasePGPActivity
 import app.passwordstore.ui.main.LaunchActivity
+import app.passwordstore.util.extensions.substringBefore
 import java.io.File
 
 data class PasswordItem(
@@ -21,7 +22,7 @@ data class PasswordItem(
   val aliases: List<String> = emptyList(),
 ) : Comparable<PasswordItem> {
 
-  val physicalName = name.replace("\\.gpg$".toRegex(), "")
+  val physicalName = if (file.isDirectory) name else name.substringBefore(Regex("\\.gpg$"))
 
   val fullPathToParent = PasswordRepository.getParentPath(file.absolutePath, rootDir.absolutePath)
 
