@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-12-28
+
 ### Changed
 
 - Folder creation dialog runs off the main thread and supports absolute paths
@@ -11,6 +13,16 @@ All notable changes to this project will be documented in this file
 - Key listeners in PIN, password, text input and credential dialogs now only react on `ACTION_DOWN`
 - "Directory" wording replaced with "folder" across settings and error messages
 - Refreshed Public Suffix List for autofill domain matching
+- Ported upstream refactoring and string improvements (#1261, #1271)
+
+### Fixed
+
+- Prevented potential crash from null parentFile in GPG key selection
+- Removed unused string resource to fix lint CI failure
+
+### Fork infrastructure
+
+- Upstream reconciliation (2026-12-28)
 
 ## [1.30.0] - 2026-12-14
 
