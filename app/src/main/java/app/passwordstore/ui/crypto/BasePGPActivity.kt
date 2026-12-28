@@ -60,7 +60,6 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import logcat.asLog
 import logcat.logcat
@@ -131,20 +130,25 @@ open class BasePGPActivity : AppCompatActivity() {
           )
 
         val gpgIdDir =
-          File(repoRoot, subPath).let { if (it.isFile()) it.getParent() else it.getPath() }
+          repoRoot
+            .resolve(subPath.trimStart('/'))
+            .let {
+              if (it.isFile() || !it.exists()) it.getParentFile() else it.getAbsoluteFile()
+            }
+            .also {
+              if (!it.exists()) it.mkdirs() // should not be necessary
+            }
 
-        File(gpgIdDir, ".gpg-id")?.let {
-          it.writeText(selectedKeyId + "\n")
-          runBlocking {
-            commitChange(
-              resources.getString(
-                R.string.git_commit_gpg_id,
-                resources.getString(R.string.app_name),
-              )
-            )
+        lifecycleScope.launch {
+          withContext(dispatcherProvider.io()) {
+            val gpgIdentifierFile = gpgIdDir.resolve(".gpg-id")
+            gpgIdentifierFile.writeText(selectedKeyId + "\n")
+            PasswordRepository.getRelativePath(gpgIdDir.absolutePath, repoRoot.absolutePath).let {
+              commitChange(getString(R.string.git_commit_gpg_id, if (it.isEmpty()) "/" else it))
+            }
           }
           onKeyListCallback?.invoke()
-        } ?: return@registerForActivityResult
+        }
       } else {
         finish()
       }
@@ -216,13 +220,11 @@ open class BasePGPActivity : AppCompatActivity() {
     lifecycleScope.launch {
       val hasKeys = repository.hasKeys()
       if (!hasKeys) {
-        withContext(dispatcherProvider.main()) {
-          openKeyManagerDialog(
-            resources.getString(R.string.no_keys_imported_dialog_title),
-            resources.getString(R.string.no_keys_imported_dialog_message),
-          ) {
-            keyImportAction.launch(PGPKeyListActivity.newIntent(this@BasePGPActivity))
-          }
+        openKeyManagerDialog(
+          resources.getString(R.string.no_keys_imported_dialog_title),
+          resources.getString(R.string.no_keys_imported_dialog_message),
+        ) {
+          keyImportAction.launch(PGPKeyListActivity.newIntent(this@BasePGPActivity))
         }
       } else {
         onKeysExist()

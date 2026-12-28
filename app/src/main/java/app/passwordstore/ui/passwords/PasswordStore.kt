@@ -64,7 +64,6 @@ import java.io.File
 import java.lang.Character.UnicodeBlock
 import javax.inject.Inject
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import logcat.LogPriority.ERROR
 import logcat.LogPriority.INFO
@@ -98,12 +97,20 @@ class PasswordStore : BaseGitActivity() {
         val selectedKeyId =
           data.getStringExtra(PGPKeyListActivity.EXTRA_SELECTED_KEY)
             ?: return@registerForActivityResult
-        val gpgIdentifierFile = File(currentDir.absolutePath, ".gpg-id")
-        gpgIdentifierFile.writeText(selectedKeyId + "\n")
-        runBlocking {
-          commitChange(getString(R.string.git_commit_gpg_id, getString(R.string.app_name)))
+
+        lifecycleScope.launch {
+          withContext(dispatcherProvider.io()) {
+            val gpgIdentifierFile = currentDir.resolve(".gpg-id")
+            gpgIdentifierFile.writeText(selectedKeyId + "\n")
+            val repoRoot = PasswordRepository.getRepositoryDirectory()
+            val parent =
+              requireNotNull(gpgIdentifierFile.parentFile) { "The parent path must not be null" }
+            PasswordRepository.getRelativePath(parent.absolutePath, repoRoot.absolutePath).let {
+              commitChange(getString(R.string.git_commit_gpg_id, if (it.isEmpty()) "/" else it))
+            }
+          }
+          refreshPasswordList()
         }
-        refreshPasswordList()
       }
     }
 

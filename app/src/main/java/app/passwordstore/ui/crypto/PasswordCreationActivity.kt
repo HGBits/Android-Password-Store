@@ -388,7 +388,9 @@ class PasswordCreationActivity : BasePGPActivity() {
     }
 
     pendingSave = false
-    requireEncryptionKeysExist(binding.directory.text.toString()) { ids -> encrypt(ids) }
+    requireKeysExist {
+      requireEncryptionKeysExist(binding.directory.text.toString()) { ids -> encrypt(ids) }
+    }
   }
 
   private fun updateMappedSuggestedNameAfterUnlock() {

@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file
 
 ## [Unreleased]
 
+### Changed
+
+- Folder creation dialog runs off the main thread and supports absolute paths
+- GPG ID initialisation commits use relative paths and run in coroutines instead of `runBlocking`
+- Key listeners in PIN, password, text input and credential dialogs now only react on `ACTION_DOWN`
+- "Directory" wording replaced with "folder" across settings and error messages
+- Refreshed Public Suffix List for autofill domain matching
+
 ## [1.30.0] - 2026-12-14
 
 ### Changed

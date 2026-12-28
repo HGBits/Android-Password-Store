@@ -141,15 +141,14 @@ abstract class BaseGitActivity : AppCompatActivity() {
               }
           val socketFactory = SocketFactory.getDefault()
           socketFactory.createSocket().use { socket ->
-            if (!socket.isConnected()) {
-              snackbar =
-                snackbar(
-                  message = resources.getString(R.string.git_operation_running),
-                  length = Snackbar.LENGTH_INDEFINITE,
-                )
-              withContext(dispatcherProvider.io()) {
-                socket.connect(InetSocketAddress(host, port), 5000)
-              }
+            snackbar =
+              snackbar(
+                message = resources.getString(R.string.git_operation_running),
+                length = Snackbar.LENGTH_INDEFINITE,
+              )
+
+            withContext(dispatcherProvider.io()) {
+              socket.connect(InetSocketAddress(host, port), 5000)
             }
           }
         }
@@ -173,7 +172,7 @@ abstract class BaseGitActivity : AppCompatActivity() {
                   .setPositiveButton(R.string.git_local_network_permission_grant) { _, _ ->
                     requestLocalNetworkLauncher.launch(networkPermission)
                   }
-                  .setNegativeButton(R.string.git_local_network_permission_skip) { _, _ ->
+                  .setNegativeButton(R.string.dialog_skip) { _, _ ->
                     localNetworkAccessSetupCompletion?.complete(Unit)
                   }
                   .show()
