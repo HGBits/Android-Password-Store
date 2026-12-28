@@ -103,13 +103,11 @@ class PasswordStore : BaseGitActivity() {
             val gpgIdentifierFile = currentDir.resolve(".gpg-id")
             gpgIdentifierFile.writeText(selectedKeyId + "\n")
             val repoRoot = PasswordRepository.getRepositoryDirectory()
-            PasswordRepository.getRelativePath(
-                gpgIdentifierFile.parentFile.absolutePath,
-                repoRoot.absolutePath,
-              )
-              .let {
-                commitChange(getString(R.string.git_commit_gpg_id, if (it.isEmpty()) "/" else it))
-              }
+            val parent =
+              requireNotNull(gpgIdentifierFile.parentFile) { "The parent path must not be null" }
+            PasswordRepository.getRelativePath(parent.absolutePath, repoRoot.absolutePath).let {
+              commitChange(getString(R.string.git_commit_gpg_id, if (it.isEmpty()) "/" else it))
+            }
           }
           refreshPasswordList()
         }
