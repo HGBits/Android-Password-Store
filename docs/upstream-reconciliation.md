@@ -30,7 +30,24 @@ The baseline is deliberately an upstream SHA rather than a merge base. Selective
 
 This split is intentional: detection is automated; adoption remains explicit.
 
-## Current reconciliation (2026-12-14)
+## Current reconciliation (2026-12-28)
+
+Reviewed through upstream `14b0aa4be3d20b696940f263d8bad89bf0c73eab` (`develop`), starting from `8abd76be744133b859fa0123d6c323c91692b55c`. The opencode skill `.opencode/skills/upstream-sync` describes how to repeat this.
+
+| Upstream PR / commit | Disposition | Scope |
+| --- | --- | --- |
+| #1260, #1272, #1276 (c65b124a, 970d51c8, 14b0aa4b) | adopted as snapshot | Public Suffix List refreshed once from `upstream/develop` |
+| #1261, a6875559 | adapted | Remove redundant `socket.isConnected()` guard in `BaseGitActivity`; fork's `.use {}` auto-close pattern preserved |
+| #1271, 726565b9 | adopted/adapted | `FolderCreationDialogFragment` coroutine refactor: `runBlocking` replaced with `lifecycleScope` + `DispatcherProvider` injection, `@AndroidEntryPoint`, `ACTION_DOWN` key listener fix, absolute path handling. `BasePGPActivity` GPG ID commit moved to coroutine with relative path. `requireKeysExist` wrapping in `DecryptActivity`, `AutofillDecryptActivity`, `PasswordCreationActivity`. `PasswordStore` `gpgKeySelectAction` coroutine refactor. `substringBefore` bug fix in `Extensions.kt`. `runOnUiThread` for `snackbar.show()`. `PasswordItem` directory-aware name handling. `PasswordRepository` `trimStart('/')`. `CredentialFinder` `ACTION_DOWN` fix. `PinDialog`/`PasswordDialog`/`TextInputDialog` `ACTION_DOWN` key listener fix. `dialog_skip` generic string. Directory→folder wording in strings. `folder_dialog_message` TextView added to layout. `PasskeyCreationActivity` and `PasskeyAuthenticationActivity` hunks skipped (passkey-protected). `PasswordStore.kt` move/rename rewrite deferred to owner (PassSecrets integration requires adaptation) |
+| #1273, 79fefb8c | skipped | sshj `SecurityProfile.DEFAULT` initialisation: fork maintains its own explicit SSH algorithm configuration; this is a security-relevant change that depends on sshj version management |
+| ad9a673e | adopted (partial) | `pin_entry_hint` made translatable; `passkey_caller_request_unsupported` German string skipped (fork has no corresponding English string) |
+| #1263, #1266 | skipped | R8 to v9.6.2/v9.6.3: owned by Renovate |
+| #1264 | skipped | CodeQL Action to v4.39.7: owned by Renovate |
+| #1265 | skipped | create-pull-request action to v8.1.4: owned by Renovate |
+| #1267, #1269 | skipped | androidx updates: owned by Renovate |
+| #1268 | skipped | KSP to v2.3.16: owned by Renovate |
+
+## Previous reconciliation (2026-12-14)
 
 Reviewed through upstream `8abd76be744133b859fa0123d6c323c91692b55c` (`develop`), starting from `ee8f839c72f0d6ce6728ab09cf51b4448e122db2`. The opencode skill `.opencode/skills/upstream-sync` describes how to repeat this.
 
