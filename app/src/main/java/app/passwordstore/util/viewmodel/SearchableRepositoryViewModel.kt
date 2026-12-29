@@ -25,7 +25,7 @@ import androidx.recyclerview.widget.RecyclerView
 import app.passwordstore.data.password.PasswordItem
 import app.passwordstore.data.repo.PasswordRepository
 import app.passwordstore.injection.prefs.SettingsPreferences
-import app.passwordstore.passsecrets.PassSecretsMapStore
+import app.passwordstore.obscure.ObscureStore
 import app.passwordstore.util.autofill.AutofillPreferences
 import app.passwordstore.util.checkMainThread
 import app.passwordstore.util.coroutines.DispatcherProvider
@@ -66,8 +66,7 @@ private fun File.toPasswordItem(): PasswordItem {
         name,
         this,
         root,
-        PassSecretsMapStore.mappedName(this, root),
-        PassSecretsMapStore.aliases(this, root),
+        ObscureStore.name(this, root),
       )
     else PasswordItem.newOtherItem(name, this, root)
   } else PasswordItem.newCategory(name, this, root)
@@ -280,7 +279,6 @@ constructor(
       .flowOn(dispatcherProvider.io())
 
   private fun shouldTake(file: File): Boolean {
-    if (PassSecretsMapStore.isMetadataFile(file)) return false
     return with(file) {
       if (showHiddenContents) {
         return@with !file.name.startsWith(".git")
@@ -419,9 +417,7 @@ private object PasswordItemDiffCallback : DiffUtil.ItemCallback<PasswordItem>() 
 
   @SuppressLint("DiffUtilEquals")
   override fun areContentsTheSame(oldItem: PasswordItem, newItem: PasswordItem) =
-    oldItem.file == newItem.file &&
-      oldItem.mappedName == newItem.mappedName &&
-      oldItem.aliases == newItem.aliases
+    oldItem.file == newItem.file && oldItem.mappedName == newItem.mappedName
 }
 
 open class SearchableRepositoryAdapter<T : RecyclerView.ViewHolder>(

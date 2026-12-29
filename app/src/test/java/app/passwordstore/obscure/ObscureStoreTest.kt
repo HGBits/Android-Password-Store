@@ -54,7 +54,10 @@ class ObscureStoreTest {
       "pw\nservice: New\nlogin: me\n",
       String(ObscureStore.withService(content, "New")),
     )
-    assertEquals("login: me\n", String(ObscureStore.withoutService("service: a\nlogin: me".toCharArray())))
+    assertEquals(
+      "login: me\n",
+      String(ObscureStore.withoutService("service: a\nlogin: me".toCharArray())),
+    )
   }
 
   @Test
@@ -62,8 +65,10 @@ class ObscureStoreTest {
     val plan = ObscureStore.planWrite(null, hidden, "Instagram", root)
     assertTrue(plan.obscured)
     assertEquals("Instagram", plan.label)
-    assertTrue(Regex("[BCDFGLMNPRSTVZ][aeiou][bcdfglmnprstvz][aeiou][bcdfglmnprstvz]")
-      .matches(plan.destination.nameWithoutExtension))
+    assertTrue(
+      Regex("[BCDFGLMNPRSTVZ][aeiou][bcdfglmnprstvz][aeiou][bcdfglmnprstvz]")
+        .matches(plan.destination.nameWithoutExtension)
+    )
   }
 
   @Test

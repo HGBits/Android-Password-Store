@@ -80,7 +80,8 @@ object ObscureStore {
   fun serviceOf(content: CharArray): String? {
     for ((start, end) in lines(content).drop(1)) {
       if (!isServiceLine(content, start, end)) continue
-      val value = String(content, start + SERVICE_PREFIX.length, end - start - SERVICE_PREFIX.length)
+      val value =
+        String(content, start + SERVICE_PREFIX.length, end - start - SERVICE_PREFIX.length)
       return value.filterNot { it.isISOControl() }.trim().ifEmpty { null }
     }
     return null
@@ -236,8 +237,7 @@ object ObscureStore {
     if (obscured) {
       val sameIdentity =
         sourceDirectory != null &&
-          identityFor(sourceDirectory, repositoryRoot) ==
-            identityFor(directory, repositoryRoot)
+          identityFor(sourceDirectory, repositoryRoot) == identityFor(directory, repositoryRoot)
       val keep =
         source != null &&
           sameIdentity &&
