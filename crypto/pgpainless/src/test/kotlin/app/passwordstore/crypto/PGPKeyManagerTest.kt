@@ -95,8 +95,11 @@ class PGPKeyManagerTest {
 
     val resolved = keyManager.getKeysByIds(listOf(keyId, UserId(CryptoConstants.KEY_EMAIL), missingKeyId)).unwrap()
 
-    assertContentEquals(secretKey.contents, resolved[keyId]?.contents)
-    assertContentEquals(secretKey.contents, resolved[UserId(CryptoConstants.KEY_EMAIL)]?.contents)
+    val resolvedByKeyId = assertNotNull(resolved[keyId])
+    val resolvedByUserId = assertNotNull(resolved[UserId(CryptoConstants.KEY_EMAIL)])
+    assertEquals(keyId, tryGetKeyId(resolvedByKeyId))
+    assertEquals(keyId, tryGetKeyId(resolvedByUserId))
+    assertContentEquals(resolvedByKeyId.contents, resolvedByUserId.contents)
     assertNull(resolved[missingKeyId])
   }
 
