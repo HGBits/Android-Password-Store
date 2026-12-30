@@ -167,6 +167,7 @@ class PasswordCreationActivity : BasePGPActivity() {
           val relPath = PasswordRepository.getRelativePath(fullPath, repoPath)
           val path = if (relPath.isEmpty()) "/" else relPath
           binding.directory.setText(path)
+          updateFilenameHint()
         }
       }
     }
@@ -233,6 +234,7 @@ class PasswordCreationActivity : BasePGPActivity() {
       directory.inputType = InputType.TYPE_NULL
       val relPath = PasswordRepository.getRelativePath(fullPath, repoPath)
       directory.setText(if (relPath.isEmpty()) "/" else relPath)
+      updateFilenameHint()
 
       directory.setOnClickListener {
         val intent = Intent(this@PasswordCreationActivity, SelectFolderActivity::class.java)
@@ -474,6 +476,14 @@ class PasswordCreationActivity : BasePGPActivity() {
         usernameInputLayout.visibility = View.GONE
       }
     }
+  }
+
+  private fun updateFilenameHint() {
+    binding.filenameInputLayout.hint =
+      getString(
+        if (isObscured(selectedDirectory())) R.string.crypto_service_hint
+        else R.string.crypto_filename_hint
+      )
   }
 
   private fun selectedDirectory(): File {

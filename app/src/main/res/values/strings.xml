@@ -80,6 +80,7 @@
   <string name="crypto_name_hint">Name</string>
   <string name="crypto_username_hint">Username</string>
   <string name="crypto_filename_hint">File name</string>
+  <string name="crypto_service_hint">Service</string>
   <string name="crypto_filename_default" translatable="false">password</string>
   <string name="crypto_pass_label">Password</string>
   <string name="crypto_extra_label">Extra content</string>
