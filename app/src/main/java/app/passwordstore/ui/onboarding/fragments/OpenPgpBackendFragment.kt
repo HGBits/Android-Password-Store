@@ -13,10 +13,10 @@ import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
-import app.passwordstore.data.crypto.OpenPgpActivityInteractionHandler
 import app.passwordstore.data.crypto.OpenPgpApiBackend
 import app.passwordstore.databinding.FragmentOpenPgpBackendBinding
 import app.passwordstore.injection.prefs.SettingsPreferences
+import app.passwordstore.ui.onboarding.activity.OnboardingActivity
 import app.passwordstore.util.extensions.performTransactionWithBackStack
 import app.passwordstore.util.extensions.viewBinding
 import app.passwordstore.util.extensions.windowInsetsLambda
@@ -33,12 +33,8 @@ class OpenPgpBackendFragment : Fragment(R.layout.fragment_open_pgp_backend) {
   @Inject @SettingsPreferences lateinit var settings: SharedPreferences
 
   private val binding by viewBinding(FragmentOpenPgpBackendBinding::bind)
-  private lateinit var interactionHandler: OpenPgpActivityInteractionHandler
-
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    interactionHandler = OpenPgpActivityInteractionHandler(requireActivity())
-  }
+  private val interactionHandler: app.passwordstore.data.crypto.OpenPgpActivityInteractionHandler
+    get() = (requireActivity() as OnboardingActivity).openPgpInteractionHandler
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
