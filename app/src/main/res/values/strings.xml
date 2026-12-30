@@ -420,6 +420,13 @@
 
   <!-- Onboarding flow -->
   <string name="let_s_go">Let\'s Go</string>
+  <string name="openpgp_setup_title">Choose your OpenPGP backend</string>
+  <string name="openpgp_setup_message">Password Store can manage private keys internally or delegate decryption to a compatible OpenPGP provider installed on your device. You can change this later in Settings.</string>
+  <string name="openpgp_setup_internal">Use internal key manager</string>
+  <string name="openpgp_setup_external">Choose external provider</string>
+  <string name="openpgp_setup_later">Configure later</string>
+  <string name="openpgp_setup_no_providers">No compatible OpenPGP providers were found on this device.</string>
+  <string name="openpgp_setup_selection_error">The selected OpenPGP provider could not be configured: %1$s</string>
   <string name="select_n_repository_type">Select \nRepository Type</string>
   <string name="select_repo_type_text">Select if you want to create a local repo or clone a remote repo.</string>
   <string name="clone_remote_repo">Clone Remote Repo</string>
