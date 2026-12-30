@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import app.passwordstore.R
+import app.passwordstore.data.crypto.OpenPgpActivityInteractionHandler
 import app.passwordstore.data.crypto.OpenPgpApiBackend
 import app.passwordstore.databinding.FragmentOpenPgpBackendBinding
 import app.passwordstore.injection.prefs.SettingsPreferences
@@ -33,7 +34,7 @@ class OpenPgpBackendFragment : Fragment(R.layout.fragment_open_pgp_backend) {
   @Inject @SettingsPreferences lateinit var settings: SharedPreferences
 
   private val binding by viewBinding(FragmentOpenPgpBackendBinding::bind)
-  private val interactionHandler: app.passwordstore.data.crypto.OpenPgpActivityInteractionHandler
+  private val interactionHandler: OpenPgpActivityInteractionHandler
     get() = (requireActivity() as OnboardingActivity).openPgpInteractionHandler
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
