@@ -78,6 +78,7 @@
 
   <!-- PGP Handler -->
   <string name="crypto_name_hint">Name</string>
+  <string name="obscure_service_hint">Service</string>
   <string name="crypto_username_hint">Username</string>
   <string name="crypto_filename_hint">File name</string>
   <string name="crypto_filename_default" translatable="false">password</string>

@@ -292,6 +292,20 @@ class PasswordCreationActivity : BasePGPActivity() {
         }
       }
 
+      // Obscured identities use a dedicated logical service name, never the physical codename.
+      val obscuredDirectory = isObscured(selectedDirectory())
+      if (obscuredDirectory) {
+        nameInputLayout.visibility = View.GONE
+        filenameInputLayout.visibility = View.GONE
+        if (editing) {
+          service.setText(suggestedEntry?.extraContentChars?.let(ObscureStore::serviceInExtraContent).orEmpty())
+        } else if (autofilling) {
+          service.setText(suggestedName)
+        }
+      }
+
+      updateObscuredVisibility()
+
       // pre-sets
       if (editing) {
         filename.setText(suggestedName)
@@ -312,10 +326,9 @@ class PasswordCreationActivity : BasePGPActivity() {
         password.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
       }
       suggestedEntry?.extraContentChars?.let {
-        // The name field is the source of truth for the service: line of a named entry.
+        // The dedicated Service field is the source of truth for obscured identities.
         val shown =
-          if (editing && isObscured(selectedDirectory()) && suggestedName != suggestedPhysicalName)
-            ObscureStore.withoutService(it)
+          if (editing && isObscured(selectedDirectory())) ObscureStore.withoutService(it)
           else it.copyOf()
         val charBuf =
           if (shown.lastOrNull() == '\n') CharBuffer.wrap(shown.copyOfRange(0, shown.size - 1))
@@ -330,9 +343,15 @@ class PasswordCreationActivity : BasePGPActivity() {
         password.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
       }
     }
-    listOf(binding.name, binding.username, binding.filename, binding.extraContent).forEach {
-      it.doAfterTextChanged { updateViewState() }
-    }
+    binding.directory.doAfterTextChanged { updateObscuredVisibility() }
+    listOf(
+        binding.name,
+        binding.service,
+        binding.username,
+        binding.filename,
+        binding.extraContent,
+      )
+      .forEach { it.doAfterTextChanged { updateViewState() } }
     updateViewState()
   }
 
@@ -390,6 +409,10 @@ class PasswordCreationActivity : BasePGPActivity() {
       val editName = name.text?.toString()?.trim().orEmpty()
       val editUsername = username.text?.toString()?.trim().orEmpty()
       val editFilename = filename.text?.toString()?.trim().orEmpty()
+      if (isObscured(selected)) {
+        val serviceName = service.text?.toString()?.trim().orEmpty()
+        return Destination(selected, serviceName.ifEmpty { suggestedPhysicalName.orEmpty() })
+      }
       if (editing) return Destination(selected, editFilename)
       val components =
         when (directoryStructure) {
@@ -419,8 +442,25 @@ class PasswordCreationActivity : BasePGPActivity() {
       val editUsername = username.text?.toString()?.trim().orEmpty()
       val editFilename = filename.text?.toString()?.trim().orEmpty()
 
+      // The service is the logical name stored inside an obscured identity.
+      if (obscuredDestination) {
+        val serviceName = service.text?.toString()?.trim().orEmpty()
+        if (!editing && serviceName.isBlank()) {
+          service.requestFocus()
+          snackbar(message = resources.getString(R.string.empty_name_toast_text))
+          return false
+        }
+        if (serviceName.any { it == '\n' || it == '\r' || it.isISOControl() }) {
+          service.requestFocus()
+          snackbar(message = resources.getString(R.string.invalid_name_text))
+          return false
+        }
+      }
+
       // name (domain), e.g. example.org
-      if (autofilling || !editing && directoryStructure == DirectoryStructure.EncryptedUsername) {
+      if (!obscuredDestination &&
+        (autofilling || !editing && directoryStructure == DirectoryStructure.EncryptedUsername)
+      ) {
         if (editName.isBlank()) {
           name.requestFocus()
           snackbar(message = resources.getString(R.string.empty_name_toast_text))
@@ -434,8 +474,9 @@ class PasswordCreationActivity : BasePGPActivity() {
 
       // username, if it is part of the file path
       if (
-        (autofilling && directoryStructure != DirectoryStructure.EncryptedUsername) ||
-          (!editing && directoryStructure == DirectoryStructure.FileBased)
+        !obscuredDestination &&
+          ((autofilling && directoryStructure != DirectoryStructure.EncryptedUsername) ||
+            (!editing && directoryStructure == DirectoryStructure.FileBased))
       ) {
         if (editUsername.isBlank()) {
           username.requestFocus()
@@ -449,7 +490,9 @@ class PasswordCreationActivity : BasePGPActivity() {
       }
 
       // file name
-      if (editing || directoryStructure == DirectoryStructure.DirectoryBased) {
+      if (!obscuredDestination &&
+        (editing || directoryStructure == DirectoryStructure.DirectoryBased)
+      ) {
         if (editFilename.isBlank()) {
           filename.requestFocus()
           snackbar(message = resources.getString(R.string.file_toast_text))
@@ -474,6 +517,15 @@ class PasswordCreationActivity : BasePGPActivity() {
         usernameInputLayout.visibility = View.GONE
       }
     }
+  }
+
+  private fun updateObscuredVisibility() {
+    val obscured = isObscured(selectedDirectory())
+    binding.serviceInputLayout.isVisible = obscured
+    binding.nameInputLayout.isVisible =
+      !obscured && !editing && (autofilling || directoryStructure == DirectoryStructure.EncryptedUsername)
+    binding.filenameInputLayout.isVisible =
+      !obscured && (editing || directoryStructure == DirectoryStructure.DirectoryBased)
   }
 
   private fun selectedDirectory(): File {

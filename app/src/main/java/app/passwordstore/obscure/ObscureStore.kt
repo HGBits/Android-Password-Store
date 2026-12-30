@@ -87,6 +87,16 @@ object ObscureStore {
     return null
   }
 
+  /** Reads the `service:` value from extra content, which does not include the password line. */
+  fun serviceInExtraContent(extra: CharArray): String? {
+    for ((start, end) in lines(extra)) {
+      if (!isServiceLine(extra, start, end)) continue
+      val value = String(extra, start + SERVICE_PREFIX.length, end - start - SERVICE_PREFIX.length)
+      return value.filterNot { it.isISOControl() }.trim().ifEmpty { null }
+    }
+    return null
+  }
+
   /** Puts `service: [label]` right below the password line, replacing any other. */
   fun withService(content: CharArray, label: String): CharArray {
     val ranges = lines(content)
