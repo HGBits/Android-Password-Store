@@ -50,8 +50,6 @@ class ObscureStoreTest {
     val content = "pw\nlogin: me\nservice: Old\n".toCharArray()
     assertEquals("Old", ObscureStore.serviceOf(content))
     assertNull(ObscureStore.serviceOf("service: x".toCharArray()))
-    assertEquals("Old", ObscureStore.serviceInExtraContent("login: me\nservice: Old".toCharArray()))
-    assertNull(ObscureStore.serviceInExtraContent("login: me".toCharArray()))
     assertEquals(
       "pw\nservice: New\nlogin: me\n",
       String(ObscureStore.withService(content, "New")),

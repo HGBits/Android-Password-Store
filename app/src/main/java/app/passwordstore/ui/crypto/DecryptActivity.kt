@@ -299,6 +299,8 @@ class DecryptActivity : BasePGPActivity() {
       entry.extraContentChars?.wipe() // not used here
 
       val items = arrayListOf<FieldItem>()
+      val obscuredEntry =
+        File(fullPath).parentFile?.let { ObscureStore.isObscured(it, File(repoPath)) } == true
       if (entry.password?.let { !it.isBlank() } ?: false) {
         items.add(
           FieldItem.createPasswordField(
@@ -328,7 +330,10 @@ class DecryptActivity : BasePGPActivity() {
       }
 
       entry.extraContent.forEach { (key, value) ->
-        if (key != PasswordEntry.EXTRA_CONTENT) {
+        if (
+          key != PasswordEntry.EXTRA_CONTENT &&
+            !(obscuredEntry && key.equals("service", ignoreCase = true))
+        ) {
           if (key.startsWith("*") && key.endsWith("*"))
             items.add(FieldItem.createPasswordField(key.substring(1, key.length - 1).trim(), value))
           else if (
