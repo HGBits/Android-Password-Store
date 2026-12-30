@@ -225,10 +225,10 @@ class PGPKeyListActivity : AppCompatActivity() {
             onKeySelected =
               if (isSelectingKeys) {
                 { identifier, isSelected ->
-                  val keyId = run { // ensure numeric key ID
-                    val key = pgpKeyManager.getKeyById(identifier).getOrThrow()
-                    KeyUtils.tryGetKeyId(key) ?: throw NullPointerException()
-                  }
+                  // KeyList already supplies the canonical primary key ID. Do not
+                  // re-fetch it from the local manager here: provider-backed identities
+                  // may not be stored locally, and a stale row must not crash selection.
+                  val keyId = identifier as? PGPIdentifier.KeyId ?: return@KeyList
                   if (singleSelection) selectedKeyIds.clear()
                   if (isSelected) selectedKeyIds.add(keyId.toString())
                   else selectedKeyIds.remove(keyId.toString())
