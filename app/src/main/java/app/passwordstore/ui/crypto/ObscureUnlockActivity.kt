@@ -50,6 +50,7 @@ class ObscureUnlockActivity : BasePGPActivity() {
     onSuccess: suspend (String) -> Unit,
   ) {
     val entries = withContext(dispatcherProvider.io()) { pendingEntries() }
+    val resolvedKeys = repository.resolveDecryptionKeys(passphrases, identifiers)
     var unlockedWith: String? = null
     for (entry in entries) {
       val results =
@@ -59,6 +60,7 @@ class ObscureUnlockActivity : BasePGPActivity() {
             identifiers,
             entry.readBytes().inputStream(),
             ByteArrayOutputStream(),
+            resolvedKeys,
           )
         }
       val last = results.lastOrNull()
