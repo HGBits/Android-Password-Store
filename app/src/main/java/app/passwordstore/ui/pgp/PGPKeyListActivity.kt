@@ -300,13 +300,42 @@ class PGPKeyListActivity : AppCompatActivity() {
             onKeySelected =
               if (isSelectingKeys) {
                 { identifier, isSelected ->
-                  // KeyList already supplies the canonical primary key ID. Do not
-                  // re-fetch it from the local manager here: provider-backed identities
-                  // may not be stored locally, and a stale row must not crash selection.
                   val keyId = identifier as? PGPIdentifier.KeyId ?: return@KeyList
-                  if (singleSelection) selectedKeyIds.clear()
-                  if (isSelected) selectedKeyIds.add(keyId.toString())
-                  else selectedKeyIds.remove(keyId.toString())
+                  if (!isSelected) {
+                    selectedKeyIds.remove(keyId.toString())
+                  } else if (openPgpProviderRepository.hasSelectedProvider()) {
+                    // A configured provider must resolve every selected recipient. Merely
+                    // selecting a local key ID is not enough: encryption later consumes
+                    // the provider's resolved certificates, not the local keyring.
+                    lifecycleScope.launch(dispatcherProvider.main()) {
+                      when (
+                        val result =
+                          openPgpProviderRepository.ensurePublicKeys(
+                            listOf(keyId),
+                            openPgpInteractionHandler,
+                          )
+                      ) {
+                        is OpenPgpApiBackend.OperationResult.Success -> {
+                          if (singleSelection) selectedKeyIds.clear()
+                          selectedKeyIds.add(keyId.toString())
+                        }
+                        OpenPgpApiBackend.OperationResult.Cancelled -> Unit
+                        is OpenPgpApiBackend.OperationResult.UserInteractionRequired ->
+                          snackbar(message = getString(R.string.openpgp_provider_interaction_failed))
+                        is OpenPgpApiBackend.OperationResult.Failure ->
+                          snackbar(
+                            message =
+                              getString(
+                                R.string.openpgp_provider_operation_failed,
+                                result.error.message ?: getString(R.string.error),
+                              )
+                          )
+                      }
+                    }
+                  } else {
+                    if (singleSelection) selectedKeyIds.clear()
+                    selectedKeyIds.add(keyId.toString())
+                  }
                 }
               } else null,
             singleSelection = singleSelection,
