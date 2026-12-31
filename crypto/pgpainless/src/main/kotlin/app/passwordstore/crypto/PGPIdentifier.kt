@@ -36,22 +36,26 @@ public sealed class PGPIdentifier {
   }
 
   /** A [PGPIdentifier] that represents a complete OpenPGP fingerprint. */
-  public data class Fingerprint(val value: String) : PGPIdentifier() {
+  public class Fingerprint(value: String) : PGPIdentifier() {
+    public val value: String = value.lowercase(Locale.ENGLISH)
+
     init {
-      require(value.matches("(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})".toRegex())) {
+      require(this.value.matches("(?:[a-f0-9]{40}|[a-f0-9]{64})".toRegex())) {
         "Fingerprint must contain 40 or 64 hexadecimal characters"
       }
     }
 
-    private val normalized: String = value.lowercase(Locale.ENGLISH)
-
     /** OpenPGP v4 uses the low 64 bits; v6 uses the high 64 bits as its key ID. */
     public fun keyId(): Long {
-      val keyIdHex = if (normalized.length == 40) normalized.takeLast(16) else normalized.take(16)
+      val keyIdHex = if (value.length == 40) value.takeLast(16) else value.take(16)
       return keyIdHex.toULong(16).toLong()
     }
 
-    override fun toString(): String = normalized
+    override fun equals(other: Any?): Boolean = other is Fingerprint && value == other.value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
   }
 
   /**

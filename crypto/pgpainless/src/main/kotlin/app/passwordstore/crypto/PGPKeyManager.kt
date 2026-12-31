@@ -189,6 +189,7 @@ public class PGPKeyManager @Inject constructor(filesDir: String) :
     id: PGPIdentifier,
   ): Boolean =
     id is KeyId && certificateOrKey.getAllKeyIdentifiers().any { id.id == it.getKeyId() } ||
+      id is PGPIdentifier.Fingerprint && KeyUtils.tryGetFingerprint(certificateOrKey) == id ||
       id is PGPIdentifier.UserId &&
         certificateOrKey.getAllUserIds().any {
           // see `info gnupg` -> Specify a User ID
