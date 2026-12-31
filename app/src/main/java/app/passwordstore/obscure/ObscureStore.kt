@@ -87,6 +87,34 @@ object ObscureStore {
     return null
   }
 
+  /**
+   * Resolves every obscured entry to its original name before disabling obscuring.
+   *
+   * This is deliberately all-or-nothing: if even one entry has no usable service metadata, no
+   * partial result is returned and callers must abort the migration before changing any files.
+   */
+  fun serviceNamesForDeobscuring(entries: Map<File, CharArray>): Map<File, String> {
+    val resolved = linkedMapOf<File, String>()
+    val missing = mutableListOf<File>()
+    entries.forEach { (file, content) ->
+      val service = serviceOf(content)
+      if (service == null) {
+        missing += file
+      } else {
+        resolved[file] = service
+      }
+    }
+    if (missing.isNotEmpty()) {
+      val names = missing.joinToString { it.name }
+      throw IOException(
+        "Cannot disable obscuring: missing service metadata in " +
+          missing.size +
+          " entr" + (if (missing.size == 1) "y" else "ies") + ": " + names
+      )
+    }
+    return resolved
+  }
+
   /** Puts `service: [label]` right below the password line, replacing any other. */
   fun withService(content: CharArray, label: String): CharArray {
     val ranges = lines(content)

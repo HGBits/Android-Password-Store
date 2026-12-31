@@ -61,6 +61,40 @@ class ObscureStoreTest {
   }
 
   @Test
+  fun disablingObscuringRequiresServiceMetadataForEveryEntry() {
+    val first = entry(hidden, "Rixta")
+    val second = entry(hidden, "Vemla")
+    val contents =
+      linkedMapOf(
+        first to "pw1\nservice: Mail".toCharArray(),
+        second to "pw2\nlogin: user".toCharArray(),
+      )
+
+    val error = assertFailsWith<IOException> {
+      ObscureStore.serviceNamesForDeobscuring(contents)
+    }
+
+    assertTrue(error.message.orEmpty().contains("Vemla.gpg"))
+    assertTrue(error.message.orEmpty().contains("1 entry"))
+  }
+
+  @Test
+  fun disablingObscuringReturnsEveryServiceNameWhenAllArePresent() {
+    val first = entry(hidden, "Rixta")
+    val second = entry(hidden, "Vemla")
+    val names =
+      ObscureStore.serviceNamesForDeobscuring(
+        linkedMapOf(
+          first to "pw1\nservice: Mail".toCharArray(),
+          second to "pw2\nservice: Social/Matrix".toCharArray(),
+        )
+      )
+
+    assertEquals("Mail", names[first])
+    assertEquals("Social/Matrix", names[second])
+  }
+
+  @Test
   fun newEntryGetsACodename() {
     val plan = ObscureStore.planWrite(null, hidden, "Instagram", root)
     assertTrue(plan.obscured)
