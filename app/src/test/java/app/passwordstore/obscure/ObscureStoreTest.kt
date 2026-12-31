@@ -95,6 +95,32 @@ class ObscureStoreTest {
   }
 
   @Test
+  fun enablingObscuringRejectsExistingServiceMetadataWithoutPartialAcceptance() {
+    val first = entry(hidden, "Rixta")
+    val second = entry(hidden, "Vemla")
+    val contents =
+      linkedMapOf(
+        first to "pw1\nlogin: user".toCharArray(),
+        second to "pw2\nservice: User supplied value".toCharArray(),
+      )
+
+    val error = assertFailsWith<IOException> {
+      ObscureStore.requireNoExistingServiceMetadata(contents)
+    }
+
+    assertTrue(error.message.orEmpty().contains("Vemla.gpg"))
+    assertTrue(error.message.orEmpty().contains("1 entry"))
+  }
+
+  @Test
+  fun enablingObscuringAllowsEntriesWithoutServiceMetadata() {
+    val file = entry(hidden, "Rixta")
+    ObscureStore.requireNoExistingServiceMetadata(
+      mapOf(file to "pw\nlogin: user".toCharArray())
+    )
+  }
+
+  @Test
   fun newEntryGetsACodename() {
     val plan = ObscureStore.planWrite(null, hidden, "Instagram", root)
     assertTrue(plan.obscured)

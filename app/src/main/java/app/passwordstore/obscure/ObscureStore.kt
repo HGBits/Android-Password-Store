@@ -115,6 +115,24 @@ object ObscureStore {
     return resolved
   }
 
+  /**
+   * Rejects activation when a conventional entry already uses the reserved `service:` field.
+   *
+   * Activation needs this field to store the original relative path. Silently replacing an
+   * existing value would destroy user data, while keeping it would make the entry undiscoverable.
+   */
+  fun requireNoExistingServiceMetadata(entries: Map<File, CharArray>) {
+    val conflicts = entries.filterValues { serviceOf(it) != null }.keys
+    if (conflicts.isNotEmpty()) {
+      val names = conflicts.joinToString { it.name }
+      throw IOException(
+        "Cannot enable obscuring: existing service metadata must be resolved in " +
+          conflicts.size +
+          " entr" + (if (conflicts.size == 1) "y" else "ies") + ": " + names
+      )
+    }
+  }
+
   /** Puts `service: [label]` right below the password line, replacing any other. */
   fun withService(content: CharArray, label: String): CharArray {
     val ranges = lines(content)
