@@ -71,7 +71,7 @@ public object KeyUtils {
       .getPGPPublicKey()
       .getFingerprint()
       .joinToString(separator = "") { byte -> "%02x".format(byte.toInt() and 0xff) }
-      .let(::PGPIdentifier.Fingerprint)
+      .let { fingerprint -> PGPIdentifier.Fingerprint(fingerprint) }
 
   /**
    * Parses an [OpenPGPPrimaryKey] from the given [PGPKey] and calculates its long primary key ID
